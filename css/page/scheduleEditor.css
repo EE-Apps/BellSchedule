@@ -6,6 +6,16 @@
         padding: var(--ds);
         border-radius: var(--br);
         background: var(--bg-sec);
+
+        &:not(.active) {
+            display: none;
+        }
+
+        &.sources.active {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--ds);
+        }
     }
 
     .scheduleEditorCard h2, .scheduleEditorCard h3, .scheduleEditorCard p {
@@ -32,7 +42,6 @@
 
     .scheduleEditorDayTabs button.active {
         background: var(--ac-bg);
-        color: var(--ac-text);
     }
 
     .scheduleEditorRows {

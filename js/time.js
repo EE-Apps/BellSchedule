@@ -28,18 +28,45 @@ class timeMgr {
     }
 
     getCurrentTime() {
-        this.currentTime = new Date
-        const day = this.getWeekday(this.currentTime)
-        if (this.current.day !== undefined && this.current.day !== day) {
-            this.current.day = day
-            this.current.date = this.currentTime.getDate()
-            this.current.month = this.currentTime.getMonth()
-            window.scheduleCore?.refresh()
-            window.scheduleWeek?.renderWeek()
-            if (window.scheduleNow) window.scheduleNow.mode = null
+        const realNow = Date.now();
+        let nextTime;
+
+        if (window.fakeStartTime) {
+            const fakeStartMs =
+                window.fakeStartTime instanceof Date
+                    ? window.fakeStartTime.getTime()
+                    : new Date(window.fakeStartTime).getTime();
+
+            if (!Number.isNaN(fakeStartMs)) {
+                if (typeof this._fakeAnchorRealMs !== 'number' || this._fakeStartSource !== window.fakeStartTime) {
+                    this._fakeAnchorRealMs = realNow;
+                    this._fakeAnchorFakeMs = fakeStartMs;
+                    this._fakeStartSource = window.fakeStartTime;
+                }
+                nextTime = new Date(this._fakeAnchorFakeMs + (realNow - this._fakeAnchorRealMs));
+            } else {
+                nextTime = new Date(realNow);
+            }
+        } else {
+            this._fakeAnchorRealMs = undefined;
+            this._fakeAnchorFakeMs = undefined;
+            this._fakeStartSource = undefined;
+            nextTime = new Date(realNow);
         }
-        // this.currentTime.setHours(10)
-        return (this.currentTime)
+
+        this.currentTime = nextTime;
+
+        const day = this.getWeekday(this.currentTime);
+        if (this.current.day !== undefined && this.current.day !== day) {
+            this.current.day = day;
+            this.current.date = this.currentTime.getDate();
+            this.current.month = this.currentTime.getMonth();
+            window.scheduleCore?.refresh();
+            window.scheduleWeek?.renderWeek();
+            if (window.scheduleNow) window.scheduleNow.mode = null;
+        }
+
+        return this.currentTime;
     }
 
     // 0 = понедельник ... 6 = воскресенье

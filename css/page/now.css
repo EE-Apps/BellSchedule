@@ -114,3 +114,15 @@
         }
     }
 }
+
+#notesNowCard {
+    position: relative;
+    
+    #notesNowCardBtn {
+        position: absolute;
+        top: var(--ds);
+        right: var(--ds);
+        padding: 0;
+        border: 0;
+    }
+}

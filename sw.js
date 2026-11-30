@@ -1,64 +1,83 @@
-const CACHE_NAME = 'bellschedule-cache-v1';
-
-const ASSETS_TO_CACHE = [
-    './',
-    './index.html',
-    './manifest.json'
-];
+const cacheConfig = {
+    name: 'bellschedule-cache-v112',
+    assets: [
+        './',
+        './index.html',
+        './manifest.json'
+    ]
+}
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-        return cache.addAll(ASSETS_TO_CACHE);
+        caches.open(cacheConfig.name).then((cache) => {
+            return cache.addAll(cacheConfig.assets)
         })
-    );
-    self.skipWaiting();
-});
+    )
+    self.skipWaiting()
+})
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((cacheNames) => {
-        return Promise.all(
-            cacheNames
-            .filter((name) => name !== CACHE_NAME)
-            .map((name) => caches.delete(name))
-        );
+            return Promise.all(
+                cacheNames
+                    .filter((name) => name !== cacheConfig.name)
+                    .map((name) => caches.delete(name))
+            )
         })
-    );
-    self.clients.claim();
-});
+    )
+    self.clients.claim()
+})
+
+function isCacheableResponse(response) {
+    if (!response) return false
+    // 200 — обычный ответ; 0 — opaque-ответ от стороннего источника без CORS-заголовков
+    if (response.status !== 200 && response.status !== 0) return false
+    return response.type === 'basic' || response.type === 'cors' || response.type === 'opaque'
+}
 
 self.addEventListener('fetch', (event) => {
-    if (event.request.method !== 'GET') return;
+    const request = event.request
+    if (request.method !== 'GET') return
 
-    event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
+    // Chrome иногда кидает запросы с only-if-cached и mode !== 'same-origin' — пропускаем их
+    if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') {
+        return
+    }
+
+    event.respondWith((async () => {
+        const cache = await caches.open(cacheConfig.name)
+        const cachedResponse = await cache.match(request)
+
+        const networkPromise = fetch(request)
+            .then((networkResponse) => {
+                if (isCacheableResponse(networkResponse)) {
+                    cache.put(request, networkResponse.clone()).catch(() => {})
+                }
+                return networkResponse
+            })
+            .catch(() => null)
+
+        // Если интернет есть и ответ пришёл — вернём актуальную сеть (и параллельно обновим кэш)
+        // Если сети нет — отдадим закэшированное
         if (cachedResponse) {
-            return cachedResponse;
+            // Фоново пробуем обновить кэш при наличии сети, не тормозя UI
+            event.waitUntil(networkPromise)
+            return cachedResponse
         }
 
-        return fetch(event.request)
-            .then((networkResponse) => {
-            if (
-                !networkResponse ||
-                networkResponse.status !== 200 ||
-                networkResponse.type !== 'basic'
-            ) {
-                return networkResponse;
-            }
+        const networkResponse = await networkPromise
+        if (networkResponse) {
+            return networkResponse
+        }
 
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-                cache.put(event.request, responseToCache);
-            });
+        if (request.mode === 'navigate') {
+            return (await cache.match('./index.html')) || (await cache.match('./'))
+        }
 
-            return networkResponse;
-            })
-            .catch(() => {
-            if (event.request.mode === 'navigate') {
-                return caches.match('/index.html');
-            }
-            });
+        return new Response('Offline', {
+            status: 503,
+            statusText: 'Service Unavailable'
         })
-    );
-});
+    })())
+})

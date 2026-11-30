@@ -51,7 +51,8 @@ class Nav {
         let head = document.createElement('header');
         head.className = 'page-header';
         const img = page.iconHead ? `<img src="${page.iconHead}">` : ''
-        const title = page.titleHead ? page.titleHead : page.title
+        let   title = page.titleHead ? page.titleHead : page.title
+        title = window.translator.translate(title)
         head.innerHTML = `
             ${img}
             <h1>${title}</h1>
@@ -177,7 +178,7 @@ class Nav {
     createNavDownButton(page) {
         let btn = document.createElement('button');
         btn.classList.add('navbtn');
-        btn.innerHTML = `<img src="${page.icon}"><span>${page.title}</span>`;
+        btn.innerHTML = `<img src="${page.icon}"><span>${window.translator.translate(page.title)}</span>`;
         btn.id = `${page.id}-navd`;
         if (page.active) {
             btn.classList.add('active')
@@ -205,7 +206,7 @@ class Nav {
 
         const btn = document.createElement('button');
         btn.classList.add('navbtn');
-        btn.innerHTML = `<img src="${page.icon}" alt=""><span>${page.title}</span>`;
+        btn.innerHTML = `<img src="${page.icon}" alt=""><span>${window.translator.translate(page.title)}</span>`;
         
         btn.onclick = () => {
             // Снимаем активный класс со всех кнопок навигации
@@ -268,7 +269,7 @@ class Nav {
             if (page.active) btn.classList.add('active');
             if (page.active) document.getElementById(page.id).classList.add('active');
             if (page.active) console.log('active page: ' + page.id);
-            btn.innerHTML = `<img src="${page.icon}" alt=""><span>${page.title}</span>`;
+            btn.innerHTML = `<img src="${page.icon}" alt=""><span>${window.translator.translate(page.title)}</span>`;
             btn.id = `${page.id}-navc`;
             
             btn.onclick = () => {
@@ -294,7 +295,7 @@ class Nav {
                     // Кнопки в модальном окне "Ещё"
                     const moreBtn = document.createElement('button');
                     moreBtn.className = 'navbtn';
-                    moreBtn.innerHTML = `<img src="${page.icon}" alt=""><span>${page.title}</span>`;
+                    moreBtn.innerHTML = `<img src="${page.icon}" alt=""><span>${window.translator.translate(page.title)}</span>`;
                     
                     moreBtn.onclick = () => {
                         // Снимаем активные состояния
@@ -324,7 +325,7 @@ class Nav {
             // Создаём кнопку "Ещё" с обработчиком открытия модалки
             const moreNavBtn = document.createElement('button');
             moreNavBtn.className = 'navbtn';
-            moreNavBtn.innerHTML = `<img src="img/ui/lines.svg" alt="Ещё"><span>Ещё</span>`;
+            moreNavBtn.innerHTML = `<img src="img/ui/lines.svg" alt="Ещё"><span>${window.translator.translate('More')}</span>`;
             moreNavBtn.id = 'more-nav-btn';
             
             moreNavBtn.onclick = () => {

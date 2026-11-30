@@ -1,5 +1,5 @@
 {
-  "background_color": "#ffffff",
+  "background_color": "#000000",
   "dir": "ltr",
   "display": "standalone",
   "name": "Bell Schedule",
@@ -7,7 +7,7 @@
   "scope": "./",
   "short_name": "Bell Schedule",
   "start_url": "./",
-  "theme_color": "#ffffff",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "./icon512.png",
@@ -45,9 +45,7 @@
   ],
   "categories": [
     "education",
-    "lifestyle",
     "productivity",
-    "social",
     "utilities"
   ]
 }

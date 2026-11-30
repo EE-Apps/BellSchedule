@@ -17,7 +17,6 @@ window.eelib.pages = [
         icon: 'img/ui/home.svg',
         active: true,
         btns: [
-            ['screenshoot', 'img/ui/zoom', 'window.makeScreenshot("#now .pageContent")', 'Screenshot'],
             ['aod', 'img/ui/zoom', 'window.changePage("aod")', 'Allways On'],
         ],
         subpages: [
@@ -62,6 +61,8 @@ window.eelib.pages = [
             ['add', 'img/ui/add2', 'window.scheduleEditor?.addLessonToSelectedDay()', 'Add lesson'],
             ['edit', 'img/ui/edit2', 'changePage("scheduleEdit")', 'Edit'],
         ],
+        subcategories: ['bells', 'lessons', 'sources'],
+        subcategoryActive: 'bells',
         noBottom: true,
         noLeft: true,
     },
@@ -95,12 +96,13 @@ window.eelib.pages = [
         id: 'about',
         title: 'About',
         icon: 'img/ui/user.svg',
+        iconHead: './icon.png',
         noBottom: true,
         noNav: true,
     },
     {
         id: 'settings',
-        title: 'Настройки',
+        title: 'Settings',
         icon: 'img/ui/settings.svg',
         noBottom: true,
     },
@@ -118,20 +120,6 @@ window.eelib.settingsConfig = {
             unit: "C",
             background: false,
             pageBackground: false,
-        },
-        clock: {
-            clockFormat: "24",
-            showSeconds: false,
-            showDate: true,
-            dateFormat: "DDMMYYYY",
-            timeZone: "local",
-            showDayOfWeek: true,
-            leadingZero: true,
-            amPm: false,
-            showYear: true,
-            monthAsText: false,
-            dateSeparator: "/",
-            jucheCalendar: false,
         },
         updates: {
             autoCheck: true,
@@ -193,26 +181,11 @@ window.eelib.settingsConfig = {
                 },
             ]
         },
-        clock: {
-            title: "Clock",
-            items: [
-                {
-                    type: "select",
-                    key: "clockFormat",
-                    label: "Clock Format",
-                    options: { "12": "12-hour", "24": "24-hour" }
-                },
-                { type: "toggle", key: "showSeconds", label: "Show Seconds" },
-                { type: "toggle", key: "showDate", label: "Show Date" }
-            ]
-        },
         weather: {
             title: "Weather",
             items: [
                 { type: "text", key: "latitude", label: "Latitude", placeholder: "47.0105" },
-                { type: "text", key: "longitude", label: "Longitude", placeholder: "28.8638" },
-                { type: "toggle", key: "background", label: "Weather Background" },
-                { type: "toggle", key: "pageBackground", label: "Page Background" }
+                { type: "text", key: "longitude", label: "Longitude", placeholder: "28.8638" }
             ]
         },
     },

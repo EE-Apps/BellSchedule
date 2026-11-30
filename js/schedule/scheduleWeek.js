@@ -22,7 +22,7 @@ class scheduleWeek {
     updateBtnsList() {
         const btnsList = document.querySelector('#schedule .page-header-btns .btnsList.topNav')
         btnsList.querySelectorAll('button').forEach((btn, i) => {
-            btn.textContent = btn.textContent == 'all' ? window.translator.translate('all') : window.translator.translate('day' + (i - 1))
+            btn.textContent = btn.textContent == 'all' || btn.textContent == 'day-1' ? window.translator.translate('all') : window.translator.translate('day' + (i - 1))
         })
     }
 

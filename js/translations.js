@@ -3,6 +3,25 @@
 if (!window.eelib) window.eelib = {}
 window.eelib.translations = {
     ru: {
+        "Now":      "Сейчас",
+        "Schedule": "Расписание",
+        "Lessons":  "Предметы",
+        "About":    "О приложении",
+        "Settings": "Настройки",
+
+        "Schedule Edit": "Изменить расписание",
+
+        bells: 'Звонки',
+        lessons: 'Уроки',
+        sources: 'Источники',
+        lessons_schedule: 'Расписание уроков',
+        bells_schedule: 'Расписание звонков',
+
+        'day-1': 'Все',
+        add_bell: 'Добавить звонок',
+
+
+
         day0: "Понедельник",
         day1: "Вторник",
         day2: "Среда",

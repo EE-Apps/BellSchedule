@@ -161,7 +161,7 @@ class PagesManager {
             const name = btn.name || btn.id || '';
             const id = btn.id || btn.name;
 
-            el.innerHTML = `<div class="imgcont"><img src="${btn.img || 'img/ui/check/checked.svg'}"></div><p>${name}</p>`;
+            el.innerHTML = `<div class="imgcont"><img src="${btn.img || 'img/ui/check/checked.svg'}"></div><p>${window.translator.translate(name)}</p>`;
             el.dataset.where = id;
             if (btn.id == activeBtn) el.classList.add('active')
 
