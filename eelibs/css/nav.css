@@ -45,6 +45,7 @@
         max-height: 40px;
         transition: background-color 0.2s ease;
         border: none;
+        border-radius: var(--brc);
 
         &:hover {
             background-color: var(--bg-sec-hover);
@@ -125,7 +126,6 @@
         border: none;
         &.active {
             background-color: var(--bg-sec-active);
-            border-radius: var(--brc);
         }
 
         img {
@@ -150,7 +150,7 @@
     width: unset;
     height: 50px;
     height: max-content;
-    background-color: var(--bg-pri);
+    background-color: var(--c-gray-800);
     z-index: 50;
 
     overflow-y: hidden;
@@ -184,7 +184,7 @@
         margin: 0 auto;
         justify-content: center;
         border-radius: var(--brr);
-        border: 1px solid var(--bc);
+        gap: var(--dss);
 
         transition: max-height 0.5s linear(0, 0 50%, 1),
                     max-width 0.75s linear(0, 0 33%, 1),
@@ -199,27 +199,8 @@
         .navbtn {
             min-width: min(70px, 5rem);
             height: calc(40px + var(--ds));
-            border-radius: var(--brs);
-
-            &.active {
-                border-radius: var(--brc);
-            }
+            border-radius: var(--brc);
         }
-    }
-
-    &.hidden {
-        max-height: 0;
-        max-width: 0;
-        padding: 0;
-        border-width: 0;
-        overflow-x: hidden;
-        align-items: center;
-        justify-content: center;
-        
-        transition: max-height 0.7s ease,
-                    max-width 1s ease,
-                    padding 0.7s ease,
-                    border-width 1.2s linear(0, 0 20%, 0 83%, 1);
     }
 
     .navbtn {
@@ -237,6 +218,7 @@
             min-height: 40px;
             max-height: 40px;
         flex: 0.2;
+        border-radius: var(--brc);
 
         img {
             width: 1.5rem;
@@ -256,7 +238,6 @@
 
         &.active {
             background-color: var(--bg-sec-hover);
-            border-radius: var(--brs);
             color: var(--ac-text);
         }
     }
@@ -285,5 +266,31 @@
         img {
             width: 50%;
         }
+    }
+}
+
+
+body.navhidden {
+    
+    #nav:not(.active) {
+        min-width: 0;
+        max-width: 0;
+        transform: translateX(-125%);
+        overflow-x: hidden;
+    }
+
+    #navdown:not(.active) {
+        max-height: 0;
+        max-width: 0;
+        padding: 0;
+        border-width: 0;
+        overflow-x: hidden;
+        align-items: center;
+        justify-content: center;
+        
+        transition: max-height 0.7s ease,
+                    max-width 1s ease,
+                    padding 0.7s ease,
+                    border-width 1.2s linear(0, 0 20%, 0 83%, 1);
     }
 }

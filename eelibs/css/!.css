@@ -16,6 +16,19 @@
     --c-gray-200: #e0e0e0; /* основной текст */
     --c-gray-100: #f7f7f7; /* светлый текст/иконки */
 
+    --c: 0.005; /* лёгкий оттенок (0 = чистый серый) */
+    --h: 140;   /* тон */
+
+    --c-gray-900: oklch(0.14 var(--c) var(--h));
+    --c-gray-800: oklch(0.22 var(--c) var(--h));
+    --c-gray-700: oklch(0.27 var(--c) var(--h));
+    --c-gray-600: oklch(0.32 var(--c) var(--h));
+    --c-gray-500: oklch(0.40 var(--c) var(--h));
+    --c-gray-400: oklch(0.68 var(--c) var(--h));
+    --c-gray-300: oklch(0.75 var(--c) var(--h));
+    --c-gray-200: oklch(0.89 var(--c) var(--h));
+    --c-gray-100: oklch(0.97 var(--c) var(--h));
+
     /* Акцентные и статусные цвета */
     --c-accent: #3498db;
     --c-danger: #e74c3c;
@@ -117,6 +130,10 @@
         var(--safe-area-bottom, 0px),
         env(safe-area-inset-bottom, 0px)
     );
+
+    --width-wp: calc(100% - var(--ds2));
+
+    --shadow: 0px 0px 20px 5px black;
 }
 
 * {

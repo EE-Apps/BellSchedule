@@ -52,6 +52,7 @@
 
         &.active {
             background: linear-gradient(135deg, #0f4569, #518eb6, #1993e5);
+            background: var(--accent);
 
             p {
                 /*margin-left: 24px;*/

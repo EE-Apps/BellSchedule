@@ -48,12 +48,15 @@ class scheduleNow {
 
         if (mode === 'tomorrow') {
             this.headerEl.textContent = title || window.translator.translate('tomorrow')
+            document.getElementById('collapseDoneLessons').style.display = 'none'
             this.renderList(schedule || window.scheduleCore.getTomorrow())
         } else if (mode === 'today') {
             this.headerEl.textContent = window.translator.translate('today')
+            delete document.getElementById('collapseDoneLessons').style.display
             this.renderList(window.scheduleCore.today)
         } else {
             this.headerEl.textContent = window.translator.translate('next')
+            document.getElementById('collapseDoneLessons').style.display = 'none'
             this.renderList(window.scheduleCore.today)
         }
     }

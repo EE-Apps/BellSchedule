@@ -9,13 +9,21 @@
     justify-content: center;
     align-items: flex-end;
 
+    margin-right: var(--ds);
+    width: calc(100dvw - var(--ds));
+
+    transition: transform 0.3s cubic-bezier(0.25, 0.11, 0.25, 1), 
+                opacity 0.3s ease;
+
     &:not(.active) {
         transform: translateY(50rem);
-        transform: translateY(-100%);
+        transform: translateY(125%) scale(0.75);
+        opacity: 0;
     }
     &.active {
         transform: translateY(0rem);
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
+        opacity: 1;
     }
 
 

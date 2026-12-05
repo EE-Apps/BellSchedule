@@ -108,3 +108,9 @@
     color: var(--text-sec);
     text-align: center;
 }
+
+#schedule .pageContent {
+    display: grid;
+    gap: var(--ds);
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}

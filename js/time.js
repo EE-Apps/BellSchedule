@@ -12,7 +12,8 @@ class timeMgr {
             weatherIcon:        document.querySelector('#weatherCard #weatherIcon'),
             weatherTemperature: document.querySelector('#weatherCard #weatherTemperature'),
             weatherTime:        document.querySelector('#weatherCard #weatherDescr'),
-            cardBreak:          document.querySelector('#breakCard p')
+            cardBreak:          document.querySelector('#breakCard p'),
+            breakCard:          document.querySelector('#breakCard'),
         }
 
         this.init()
@@ -159,9 +160,12 @@ class timeMgr {
                 : 'Занятий пока нет'
             this.els.mainBreak.textContent = ''
             this.els.weatherCard.classList.remove('hidden')
+            this.els.breakCard.classList.add('hidden')
             this.updateWeather()
             window.scheduleNow.setMode('tomorrow', nextSchoolDay?.schedule, nextSchoolDay ? window.translator.translate('day' + nextSchoolDay.day) : 'Далее')
             return
+        } else {
+            if (this.els.breakCard?.classList.contains('hidden')) this.els.breakCard.classList.remove('hidden')
         }
 
         window.scheduleNow.setMode(this.current.beforeFirstLesson ? 'today' : 'next')

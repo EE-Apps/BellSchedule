@@ -123,6 +123,7 @@ class SettingsManager {
                 try {
                     // ВАЖНО: явно передаем this.settingsFileName
                     const result = await this.bridge.saveSettings(this.settings, this.settingsFileName);
+                    window.notification.success('SettingsManager', `Saved to file (${this.bridge.env}):`, result)
                     console.log(`[SettingsManager] Saved to file (${this.bridge.env}):`, result);
                 } catch (e) {
                     window.notification.error('SettingsManager', `Failed to save to file (${this.bridge.env}):`, e)

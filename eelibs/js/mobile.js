@@ -1,18 +1,18 @@
-const mql = window.matchMedia("(orientation: landscape)");
+const mql = window.matchMedia("(orientation: landscape) and (min-width: 761px)");
 
-const handleOrientation = (e) => {
-    if (e.matches && document.documentElement.scrollWidth > 760) {
-        console.log("Сейчас горизонтально");
+const handleScreenChange = (e) => {
+    if (e.matches) {
+        console.log("Десктоп");
         window.isMobile = false;
     } else {
-        console.log("Сейчас вертикально");
+        console.log("Мобильный");
         window.isMobile = true;
     }
 };
 
-// Слушаем изменения
-mql.addEventListener('change', handleOrientation);
+mql.addEventListener("change", handleScreenChange);
+
 
 // Первая проверка
-handleOrientation(mql);
+handleScreenChange(mql);
 !isMobile ? document.getElementById('nav').classList.toggle('active') : null;

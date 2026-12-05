@@ -45,6 +45,7 @@
     .pageContent {
         max-width: 100%;
         overflow-x: auto;
+        min-height: 100dvh;
     }
 }
 body.nav-floating .page .pageContent {
@@ -140,6 +141,8 @@ body.nav-floating .page .pageContent {
         min-height: 0;
         width: 0;
         height: 0;
+        box-shadow: var(--shadow);
+        transform-origin: top right;
         transition: all var(--tr-in);
         transition: all 0.15s cubic-bezier(0.4, 0.0, 1, 1);
 
@@ -153,6 +156,7 @@ body.nav-floating .page .pageContent {
             display: inline-flex;
             width: 0;
             height: max-content;
+            transform: scale(0);
         }
         &.active {
             display: inline-flex;
@@ -161,6 +165,7 @@ body.nav-floating .page .pageContent {
             padding: var(--dss);
 
             padding: 0;
+            transform: scale(1);
         }
 
         button {
@@ -217,7 +222,7 @@ body.nav-floating .page .pageContent {
         }
 
         .page-header-title-container h1 {
-            max-width: min(30vw, 14rem);
+            max-width: min(50dvw, 20rem);
             color: var(--text-pri);
             font-size: 1rem;
             line-height: 1.2;
@@ -300,6 +305,10 @@ body.nav-floating .page .pageContent {
 
 .page-header, .page-header-btns, .pageContent {
     background-color: var(--bg-base);
+}
+
+.page-header-btns {
+    background: linear-gradient(var(--bg-base) 0%, var(--bg-base) 75%, rgb(0, 0, 0, 0) 100%);
 }
 
 .page-header-title-placeholder {

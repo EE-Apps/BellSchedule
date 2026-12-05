@@ -2,4 +2,9 @@
     #breakCard {
         display: none;
     }
+
+    .scheduleEditorCard.sources {
+        width: var(--width-wp);
+        flex-direction: column;
+    }
 }

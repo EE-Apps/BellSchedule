@@ -37,9 +37,6 @@ class scheduleWeek {
     renderWeek() {
         this.schedulePageContainer.innerHTML = ''
 
-        // Понедельник этой недели считаем через Date, чтобы корректно
-        // обрабатывался переход через границу месяца/года
-        // (раньше при таком переходе на экране появлялись даты вида "32.7")
         const monday = new Date(window.timeMgr.currentTime)
         monday.setHours(0, 0, 0, 0)
         monday.setDate(monday.getDate() - window.timeMgr.current.day)

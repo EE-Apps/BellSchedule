@@ -10,6 +10,10 @@
     margin: 0;
     width: 100%;
 
+    &:focus {
+        border: 2px solid var(--accent);
+    }
+
     .cardHeader {
         display: inline-flex;
         align-items: center;
@@ -148,5 +152,41 @@
 
     &.huge {
         width: 1000px;
+    }
+}
+
+.card {
+    &.pri {
+        background-color: var(--c-gray-800);
+
+        &:hover {
+            background-color: var(--c-gray-700);
+        }
+        &:active {
+            background-color: var(--c-gray-600);
+        }
+        &.active {
+            background-color: var(--c-gray-500);
+        }
+        &:disabled {
+            background-color: var(--c-gray-900);
+        }
+    }
+
+    &.sec {
+        background-color: var(--c-gray-700);
+
+        &:hover {
+            background-color: var(--c-gray-600);
+        }
+        &:active {
+            background-color: var(--c-gray-500);
+        }
+        &.active {
+            background-color: var(--c-gray-400);
+        }
+        &:disabled {
+            background-color: var(--c-gray-900);
+        }
     }
 }

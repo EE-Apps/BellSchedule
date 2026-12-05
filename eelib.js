@@ -57,10 +57,7 @@ window.eelib.pages = [
         title: 'Schedule Edit',
         icon: 'img/ui/notebook.svg',
         leftBtn: 'back',
-        btns: [
-            ['add', 'img/ui/add2', 'window.scheduleEditor?.addLessonToSelectedDay()', 'Add lesson'],
-            ['edit', 'img/ui/edit2', 'changePage("scheduleEdit")', 'Edit'],
-        ],
+        btns: [],
         subcategories: ['bells', 'lessons', 'sources'],
         subcategoryActive: 'bells',
         noBottom: true,

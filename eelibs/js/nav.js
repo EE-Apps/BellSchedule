@@ -403,14 +403,13 @@ class Nav {
             const basePageData = window.cnavMgr.pages.find(p => p.id === basePage.id);
             const newPageData  = window.cnavMgr.pages.find(p => p.id === newpage.id);
 
-            const navdown = document.getElementById('navdown')
-            if (navdown) {
+            if (document.body) {
                 if (newPageData.noNav === true) {
-                    if (!navdown.classList.contains('hidden'))
-                        navdown.classList.add('hidden')
+                    if (!document.body.classList.contains('navhidden'))
+                        document.body.classList.add('navhidden')
                     window.ThemesMgr.hideBlackDown(true)
                 } else {
-                    navdown.classList.remove('hidden')
+                    document.body.classList.remove('navhidden')
                     window.ThemesMgr.hideBlackDown(false)
                 }
             }
