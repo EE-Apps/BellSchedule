@@ -68,6 +68,25 @@ window.eelib.translations = {
         update_error: "Не удалось проверить обновления",
     },
     en: {
+        "Now":      "Now",
+        "Schedule": "Schedule",
+        "Lessons":  "Lessons",
+        "About":    "About",
+        "Settings": "Settings",
+
+        "Schedule Edit": "Schedule Edit",
+
+        bells: 'Bells',
+        lessons: 'Lessons',
+        sources: 'Sources',
+        lessons_schedule: 'Lessons Schedule',
+        bells_schedule: 'Bells Schedule',
+
+        'day-1': 'All',
+        add_bell: 'Add bell time',
+
+
+
         day0: "Monday",
         day1: "Tuesday",
         day2: "Wednesday",
@@ -91,7 +110,7 @@ window.eelib.translations = {
         teacher: "Teacher",
         place: "Place",
 
-        next: "Next",
+        next: "Next is",
         now: 'Now',
         lesson: "Lesson",
         weather: 'Weather',

@@ -32,8 +32,8 @@ class ModalMgr {
         modalDiv.id = 'modalForuse';
         modalDiv.className = 'dialog confirm';
         
-        const buttonsHtml = buttons.map(btn => 
-            `<button type="button" class="aBtn ${btn.className || ''}" data-value="${btn.value}">${btn.label}</button>`
+        const buttonsHtml = buttons.map((btn, i) => 
+            `<button type="button" class="aBtn ${btn.className || ''}" data-value="${btn.value}">${btn.label}</button>` + buttons.length > i ? '<div class="modal-separator"></div>' : ''
         ).join('');
 
         modalDiv.innerHTML = `
@@ -181,6 +181,7 @@ class ModalMgr {
                 </div>
                 <div class="modal-footer">
                     <button type="button" id="cancel-modal" class="btn-secondary">Cancel</button>
+                    <div class="modal-separator"></div>
                     <button type="button" id="submit-modal" class="btn-primary">OK</button>
                 </div>
             </div>
@@ -813,24 +814,57 @@ class ModalMgr {
     closeModal(id, cancelled = false, value = null) {
         const modalData = this.activeModals.get(id);
         if (!modalData) return;
-        
+
         const { resolve, modalBg, removeGlobalClickListener } = modalData;
-        
-        if (removeGlobalClickListener) removeGlobalClickListener();
-        
-        if (modalBg && modalBg.parentNode) {
-            modalBg.parentNode.removeChild(modalBg);
-        }
-        
-        document.getElementById('content')?.classList.remove('modal-open');
-        
-        if (cancelled) {
-            resolve({ id, value: null, cancelled: true });
-        } else {
-            resolve({ id, value, cancelled: false });
-        }
-        
+
         this.activeModals.delete(id);
+        if (removeGlobalClickListener) removeGlobalClickListener();
+
+        if (!modalBg || !modalBg.parentNode) {
+            document.getElementById('content')?.classList.remove('modal-open');
+            resolve(
+                cancelled
+                    ? { id, value: null, cancelled: true }
+                    : { id, value, cancelled: false }
+            );
+            return;
+        }
+
+        modalBg.classList.remove('active', 'open');
+        modalBg.classList.add('is-closing');
+
+        document.getElementById('content')?.classList.remove('modal-open');
+
+        let finished = false;
+        const cleanupAndResolve = () => {
+            if (finished) return;
+            finished = true;
+
+            modalBg.removeEventListener('transitionend', onFinish);
+            modalBg.removeEventListener('animationend', onFinish);
+            clearTimeout(fallbackTimer);
+
+            if (modalBg.parentNode) {
+                modalBg.querySelector('.modal-content').remove();
+            }
+
+            resolve(
+                cancelled
+                    ? { id, value: null, cancelled: true }
+                    : { id, value, cancelled: false }
+            );
+        };
+
+        const onFinish = (event) => {
+            if (event.target === modalBg) {
+                cleanupAndResolve();
+            }
+        };
+
+        modalBg.addEventListener('transitionend', onFinish);
+        modalBg.addEventListener('animationend', onFinish);
+
+        const fallbackTimer = setTimeout(cleanupAndResolve, 400);
     }
 }
 

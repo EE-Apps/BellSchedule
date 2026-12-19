@@ -50,15 +50,6 @@
 
     &.fullMouse {
         cursor: pointer;
-
-        @media (hover: hover) {
-            &:hover {
-            background-color: var(--c-gray-700);
-            }
-        }
-        &:active {
-            background-color: var(--c-gray-600);
-        }
     }
 
     &.rounded {

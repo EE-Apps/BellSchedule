@@ -104,11 +104,11 @@ class lessonInfoPage {
     }
 
     renderLesson() {
-        const lessonData = settings.schedule.lessons[this.lesson]
+        const lessonData = window.settings.schedule.lessons[this.lesson]
 
         if (!lessonData) {
             this.els.pageHeader.textContent = 'Урок'
-            this.els.schedule.innerHTML = '<p>Выберите урок или создайте новый.</p>'
+            this.els.schedule.innerHTML = '<p>Неизвестный урок</p>'
             return
         }
 
@@ -116,38 +116,88 @@ class lessonInfoPage {
         this.els.placeH.textContent = translator.translate('place')
 
         this.els.pageHeader.textContent = lessonData.name
-        this.els.teacherText.textContent = lessonData.teacher
-        this.els.placeText.textContent = lessonData.place
+        this.els.teacherText.textContent = lessonData.teacher || ''
+        this.els.placeText.textContent = lessonData.place || ''
 
-        this.els.teacherInput.value = lessonData.teacher
-        this.els.placeInput.value = lessonData.place
+        this.els.teacherInput.value = lessonData.teacher || ''
+        this.els.placeInput.value = lessonData.place || ''
         this.els.pageHeaderInput.value = lessonData.name
         this.els.pageIdInput.value = this.lesson
 
         this.els.schedule.innerHTML = ''
-        window.settings.schedule.daySchedules.forEach((dayLessons, dayN) => {
-            dayLessons.forEach((dayLesson, dayLessonN) => {
-                if (dayLesson == this.lesson) {
-                    const bell = window.settings.schedule.bellSchemas[window.settings.schedule.daySchemas[dayN]]?.[dayLessonN]
-                    const [timeStart, timeEnd] = bell || ['', '']
-
+        
+        const today = new Date(window.timeMgr.currentTime)
+        const defaultSchedules = window.settings.schedule.daySchedules
+        
+        for (let i = 0; i < 7; i++) {
+            const checkDate = new Date(today)
+            checkDate.setDate(today.getDate() + i)
+            const dayIndex = (checkDate.getDay() + 6) % 7
+            
+            const daySchedule = window.scheduleCore.getDaySchedule(dayIndex, checkDate)
+            
+            if (daySchedule.isDayOff) continue
+            
+            const defaultLessons = defaultSchedules[dayIndex] || []
+            const finalLessons = daySchedule.lessons
+            const bells = daySchedule.bells
+            
+            const maxLessons = Math.max(defaultLessons.length, finalLessons.length)
+            
+            for (let lessonIdx = 0; lessonIdx < maxLessons; lessonIdx++) {
+                const defaultL = defaultLessons[lessonIdx]
+                const finalL = finalLessons[lessonIdx]
+                
+                const bell = bells[lessonIdx]
+                const [timeStart, timeEnd] = bell || ['', '']
+                
+                const dateStr = checkDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+                const isToday = (i === 0)
+                const dayName = translator.translate('day' + dayIndex)
+                
+                if (finalL == this.lesson) {
+                    const isOverrideAdd = (defaultL != this.lesson)
+                    const className = `lessonCard inLessonInfoPage ${isOverrideAdd ? 'override_add' : ''}`
+                    
                     const el = document.createElement('div')
-                    el.className = 'lessonCard inLessonInfoPage'
+                    el.className = className
                     el.innerHTML = `
                         <div class="lessonLeft">
-                            <b class="lessonName ${dayN == window.timeMgr.current.day ? 'today' : ''}">${translator.translate('day' + dayN)}</b>
-                            <p class="lessonTime">${translator.translate('lesson')}</p>
+                            <b class="lessonName ${isToday ? 'today' : ''}">
+                                ${dayName} ${isOverrideAdd ? '- ' + dateStr : ''}
+                            </b>
+                            <p class="lessonTime">${translator.translate('lesson')} ${lessonIdx + 1}</p>
                         </div>
                         <div class="lessonRight">
                             <p>${timeStart}</p>
                             <p>${timeEnd}</p>
                         </div>
-                        `
-
+                    `
+                    this.els.schedule.appendChild(el)
+                } 
+                // Сценарий 2: Урок был в базовом расписании, но был отменён или заменён другим
+                else if (defaultL == this.lesson && finalL != this.lesson) {
+                    const statusText = (finalL === 'cancelled' || finalL === 'free') ? 'отменён' : 'заменён'
+                    const className = `lessonCard inLessonInfoPage override_del`
+                    
+                    const el = document.createElement('div')
+                    el.className = className
+                    el.innerHTML = `
+                        <div class="lessonLeft">
+                            <b class="lessonName strike-through">
+                                ${dayName} - ${dateStr} (${statusText})
+                            </b>
+                            <p class="lessonTime">${translator.translate('lesson')} ${lessonIdx + 1}</p>
+                        </div>
+                        <div class="lessonRight">
+                            <p>${timeStart}</p>
+                            <p>${timeEnd}</p>
+                        </div>
+                    `
                     this.els.schedule.appendChild(el)
                 }
-            })
-        })
+            }
+        }
     }
 }
 

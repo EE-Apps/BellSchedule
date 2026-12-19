@@ -60,6 +60,29 @@
     .lessonRight {
         align-items: flex-end;
     }
+    
+
+    &.override_add {
+        --local-c: #dbcd34;
+        
+        color: var(--local-c);
+        border-left: 1px solid var(--local-c);
+
+        .lessonName, .lessonRight p {
+            color: var(--local-c);
+        }
+    }
+
+    &.override_del {
+        --local-c: #db3434;
+        
+        color: var(--local-c);
+        border-left: 1px solid var(--local-c);
+
+        .lessonName, .lessonRight p {
+            color: var(--local-c);
+        }
+    }
 }
 
 .lessonCardContainer {
@@ -79,6 +102,28 @@
         background-color: var(--c-gray-700);
         border-radius: var(--br);
     }
+    
+    &.override_add .lessonCard {
+        --local-c: #dbcd34;
+        
+        color: var(--local-c);
+        border-left: 1px solid var(--local-c);
+
+        .lessonName, .lessonRight p {
+            color: var(--local-c);
+        }
+    }
+
+    &.override_del .lessonCard {
+        --local-c: #db3434;
+        
+        color: var(--local-c);
+        border-left: 1px solid var(--local-c);
+
+        .lessonName, .lessonRight p {
+            color: var(--local-c);
+        }
+    }
 }
 
 .scheduleDayDiv {
@@ -93,6 +138,31 @@
 
     &.today {
         border: 2px solid var(--ac-text);
+    }
+
+    .scheduleDayHeader {
+        display: inline-flex;
+        justify-content: space-between;
+        width: 100%;
+
+        .scheduleDayTitle {
+            margin-top: 0;
+        }
+
+        .scheduleDayButtons {
+            display: inline-flex;
+            align-items: center;
+
+            .scheduleDayMoreBtn {
+                margin-bottom: auto;
+                border: none;
+            }
+
+            img {
+                height: 24px;
+                aspect-ratio: 1;
+            }
+        }
     }
 }
 

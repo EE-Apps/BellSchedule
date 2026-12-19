@@ -46,8 +46,10 @@ class WeatherManager {
         this.lastRequestAt = Date.now()
         const url = new URL('https://api.open-meteo.com/v1/forecast')
         url.search = new URLSearchParams({
-            latitude: String(coordinates.latitude), longitude: String(coordinates.longitude),
-            hourly: 'temperature_2m,weather_code', timeformat: 'unixtime', timezone: 'auto'
+            latitude:   String(coordinates.latitude), longitude: String(coordinates.longitude),
+            hourly:     'temperature_2m,weather_code', timeformat: 'unixtime', timezone: 'auto',
+            daily:      'weather_code,temperature_2m_min,temperature_2m_max',
+            forecast_days: 14,
         })
         try {
             const response = await fetch(url, { cache: 'no-store' })

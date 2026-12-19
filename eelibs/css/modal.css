@@ -97,6 +97,12 @@
                         flex: 1;
                     }
 
+                    .modal-separator {
+                        width: 0;
+                        height: -webkit-fill-available;
+                        border-right: 2px solid var(--text-sec)
+                    }
+
                     .splitter {
                         width: 0;
                         border: 1px solid var(--bc);

@@ -24,17 +24,27 @@ class scheduleNow {
         })
     }
 
-    renderList({ lessons, bells }) {
+    renderList(scheduleData) {
         this.nextLessonsContainer.innerHTML = ''
-        if (!lessons.length) {
+        
+        const { lessons, bells, lessonOverrides = [] } = scheduleData || {}
+
+        if (!lessons || !lessons.length) {
             const empty = document.createElement('p')
             empty.className = 'emptyState'
             empty.textContent = 'Ближайших уроков нет.'
             this.nextLessonsContainer.appendChild(empty)
             return
         }
+
         lessons.forEach((lesson, i) => {
-            const card = window.scheduleCore.createLessonCard(lesson, bells[i])
+            const isModified = lessonOverrides[i] || false
+            
+            const card = window.scheduleCore.createLessonCard(
+                lesson, 
+                bells ? bells[i] : null, 
+                isModified
+            )
             this.nextLessonsContainer.appendChild(card)
         })
     }
@@ -56,7 +66,7 @@ class scheduleNow {
             this.renderList(window.scheduleCore.today)
         } else {
             this.headerEl.textContent = window.translator.translate('next')
-            document.getElementById('collapseDoneLessons').style.display = 'none'
+            delete document.getElementById('collapseDoneLessons').style.display
             this.renderList(window.scheduleCore.today)
         }
     }
@@ -68,7 +78,7 @@ class scheduleNow {
         const ct = window.timeMgr.currentTime.getTime()
 
         this.nextLessonsContainer.querySelectorAll('.lessonCardContainer').forEach((el, i) => {
-            if (!bells[i]) return
+            if (!bells || !bells[i]) return
             const lessonStartDate = window.timeMgr.stringToTime(bells[i][0])
             const lessonEndDate = window.timeMgr.stringToTime(bells[i][1])
 
@@ -87,6 +97,6 @@ class scheduleNow {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    window.scheduleNow = new scheduleNow
+    window.scheduleNow = new scheduleNow()
     window.scheduleNow.setMode('next')
 })

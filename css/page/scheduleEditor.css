@@ -14,7 +14,12 @@
         &.sources.active {
             display: flex;
             flex-wrap: wrap;
+            flex-direction: column;
             gap: var(--ds);
+        }
+
+        &.sources button {
+            height: max-content;
         }
     }
 
@@ -76,5 +81,22 @@
 
     #lessonInfoContainer:not(.edit) .lessonInfoActions {
         display: none;
+    }
+
+    #selectBellSchemaForDay {
+        margin-bottom: 0;
+        margin-top: var(--ds);
+    }
+}
+
+.scheduleEditorSourceInfo {
+    display: flex;
+    flex-direction: column;
+}
+
+.scheduleEditorSourcesList {
+
+    .scheduleEditorRow {
+        background-color: var(--c-gray-600);
     }
 }

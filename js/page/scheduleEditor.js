@@ -8,7 +8,9 @@ class ScheduleEditor {
         
         this.selectedDay = 0
         this.currentActiveTab = 'bells'
+        this.bellSchemaToEdit = null
         this.ensureSchedule()
+        this.ensureScheduleSources()
         
         this.lastValidSchedule = this.safeClone(window.settings.schedule)
         this.render()
@@ -115,6 +117,7 @@ class ScheduleEditor {
 
     render() {
         this.ensureSchedule()
+        this.ensureScheduleSources()
         this.container.innerHTML = ''
 
        
@@ -146,11 +149,11 @@ class ScheduleEditor {
 
        
         const safeDay = Math.max(0, Math.min(6, this.selectedDay))
-        let currentSchema = this.schedule.daySchemas[safeDay]
-        
+        let currentSchema = this.bellSchemaToEdit || this.schedule.daySchemas[safeDay]
+
         if (!this.schedule.bellSchemas[currentSchema]) {
             currentSchema = Object.keys(this.schedule.bellSchemas)[0] || 'Основной'
-            this.schedule.daySchemas[safeDay] = currentSchema
+            this.bellSchemaToEdit = currentSchema
         }
 
         const toolbar = document.createElement('div')
@@ -160,13 +163,11 @@ class ScheduleEditor {
         Object.keys(this.schedule.bellSchemas).forEach(name => {
             schemaSelect.appendChild(this.option(name, name, name === currentSchema))
         })
-        
-       
+        schemaSelect.id = 'scheduleEditorBellSchemaSelect'
         schemaSelect.value = currentSchema
         
         schemaSelect.addEventListener('change', () => {
-            this.schedule.daySchemas[safeDay] = schemaSelect.value
-            this.save()
+            this.bellSchemaToEdit = schemaSelect.value
             this.render()
         })
         
@@ -180,7 +181,7 @@ class ScheduleEditor {
         nameInput.value = currentSchema
         nameInput.setAttribute('aria-label', 'Название шаблона звонков')
         nameInput.addEventListener('change', () => {
-            const oldName = this.schedule.daySchemas[safeDay]
+            const oldName = this.bellSchemaToEdit
             const newName = nameInput.value.trim()
             
             if (!newName || newName === oldName || this.schedule.bellSchemas[newName]) {
@@ -211,7 +212,7 @@ class ScheduleEditor {
         const deleteSchema = this.button('Удалить шаблон', 'aBtn danger')
         deleteSchema.disabled = Object.keys(this.schedule.bellSchemas).length < 2
         deleteSchema.addEventListener('click', async () => {
-            const current = this.schedule.daySchemas[safeDay]
+            const current = this.bellSchemaToEdit || this.schedule.daySchemas[safeDay]
             const replacement = Object.keys(this.schedule.bellSchemas).find(name => name !== current)
             if (!replacement) return
             
@@ -260,7 +261,7 @@ class ScheduleEditor {
             start.addEventListener('change', update)
             end.addEventListener('change', update)
             
-            const remove = this.button('Удалить', 'aBtn danger')
+            const remove = this.button('<img src="img/ui/file/trash.svg">', 'aBtn danger', true)
             remove.addEventListener('click', async () => {
                 if (bells.length === 1) return
                 if (!await this.confirm('delete-bell', 'Удалить звонок?', 'Этот звонок будет удалён из шаблона.')) return
@@ -269,8 +270,11 @@ class ScheduleEditor {
                 this.save()
                 this.render()
             })
+
+            const tire = document.createElement('p')
+            tire.textContent = ' — '
             
-            row.append(number, start, document.createTextNode(' — '), end, remove)
+            row.append(number, start, tire, end, remove)
             rows.appendChild(row)
         })
         card.appendChild(rows)
@@ -318,10 +322,34 @@ class ScheduleEditor {
         }
         card.appendChild(tabs)
 
-       
         const safeDay = Math.max(0, Math.min(6, this.selectedDay))
+        let currentSchema = this.bellSchemaToEdit || this.schedule.daySchemas[safeDay]
+        if (!this.schedule.bellSchemas[currentSchema]) {
+            currentSchema = Object.keys(this.schedule.bellSchemas)[0] || 'Основной'
+            this.schedule.daySchemas[safeDay] = currentSchema
+        }
+
+        const schemaToolbar = document.createElement('div')
+        schemaToolbar.className = 'scheduleEditorToolbar'
+
+        const schemaSelectCard = new window.settingCard('selectBellSchemaForDay', 'list', window.translator.translate('bells_schedule'), false, {default: currentSchema, list: {title: window.translator.translate('bells_schedule'), options: Object.keys(this.schedule.bellSchemas).map(x => ({label: x, value: x}))}})
+        schemaSelectCard.returnEl().classList.add('sec')
+        const schemaSelect = document.createElement('select')
+        Object.keys(this.schedule.bellSchemas).forEach(name => {
+            schemaSelect.appendChild(this.option(name, name, name === currentSchema))
+        })
+        schemaSelect.value = currentSchema
+
+        schemaSelect.addEventListener('change', () => {
+            this.schedule.daySchemas[safeDay] = schemaSelect.value
+            this.save()
+            this.render()
+        })
+
+        schemaToolbar.appendChild(schemaSelectCard.returnEl())
+        card.appendChild(schemaToolbar)
+       
         const lessons = this.schedule.daySchedules[safeDay] || []
-        const currentSchema = this.schedule.daySchemas[safeDay]
         const bells = this.schedule.bellSchemas[currentSchema] || []
         const bellCount = bells.length
 
@@ -357,7 +385,7 @@ class ScheduleEditor {
                 }
             })
             
-            const remove = this.button('<img src="img/ui/cross.svg" alt="Удалить">', 'aBtn danger', true)
+            const remove = this.button('<img src="img/ui/file/trash.svg">', 'aBtn danger', true)
             remove.addEventListener('click', async () => {
                 if (!await this.confirm('delete-scheduled-lesson', 'Удалить урок?', 'Урок будет убран из этого дня.')) return
                 lessons.splice(index, 1)
@@ -386,6 +414,145 @@ class ScheduleEditor {
         return card
     }
 
+    ensureScheduleSources() {
+        const settings = window.settings
+        if (!settings) return
+        if (!settings.scheduleSources || typeof settings.scheduleSources !== 'object') {
+            settings.scheduleSources = {}
+        }
+        if (!Array.isArray(settings.scheduleSources.sources)) {
+            settings.scheduleSources.sources = []
+        }
+    }
+
+    get scheduleSources() {
+        this.ensureScheduleSources()
+        return window.settings.scheduleSources.sources
+    }
+
+    saveScheduleSources() {
+        window.settingsManager.set('scheduleSources', window.settings.scheduleSources)
+        window.scheduleCore?.loadSources()
+    }
+
+    isValidUrl(value) {
+        try {
+            const url = new URL(value)
+            return url.protocol === 'http:' || url.protocol === 'https:'
+        } catch {
+            return false
+        }
+    }
+
+    // Спрашивает название и ссылку по очереди. Возвращает {name, url} или null при отмене
+    async askSource(current = { name: '', url: '' }) {
+        const nameResult = await window.modalMgr?.createModalInput(
+            'source-name', 'Название источника', 'text', 'Например: подгруппа класса',
+            { value: current.name, required: true }
+        )
+        if (!nameResult || nameResult.cancelled) return null
+        const name = String(nameResult.value || '').trim()
+        if (!name) return null
+
+        const urlResult = await window.modalMgr?.createModalInput(
+            'source-url', 'Ссылка на источник', 'text', 'https://...',
+            { value: current.url, required: true }
+        )
+        if (!urlResult || urlResult.cancelled) return null
+        const url = String(urlResult.value || '').trim()
+
+        if (!this.isValidUrl(url)) {
+            window.notification?.error('Некорректная ссылка', 'Ссылка должна начинаться с http:// или https://')
+            return null
+        }
+        return { name, url }
+    }
+
+    async addScheduleSource() {
+        const source = await this.askSource()
+        if (!source) return
+        this.scheduleSources.push(source)
+        this.saveScheduleSources()
+        this.render()
+    }
+
+    async editScheduleSource(index) {
+        const current = this.scheduleSources[index]
+        if (!current) return
+        const source = await this.askSource(current)
+        if (!source) return
+        this.scheduleSources[index] = source
+        this.saveScheduleSources()
+        this.render()
+    }
+
+    async deleteScheduleSource(index) {
+        const current = this.scheduleSources[index]
+        if (!current) return
+        if (!await this.confirm('delete-schedule-source', 'Удалить источник?', `Источник «${current.name}» будет удалён.`)) return
+        this.scheduleSources.splice(index, 1)
+        this.saveScheduleSources()
+        this.render()
+    }
+
+    renderScheduleSourcesList() {
+        const wrap = document.createElement('div')
+        wrap.className = 'scheduleEditorSourcesList'
+
+        const title = document.createElement('h3')
+        title.textContent = 'Источники замен'
+        wrap.appendChild(title)
+
+        const rows = document.createElement('div')
+        rows.className = 'scheduleEditorRows'
+
+        const sources = this.scheduleSources
+        if (!sources.length) {
+            const empty = document.createElement('p')
+            empty.className = 'scheduleEditorHint'
+            empty.textContent = 'Источников пока нет.'
+            rows.appendChild(empty)
+        }
+
+        sources.forEach((source, index) => {
+            const row = document.createElement('div')
+            row.className = 'scheduleEditorRow'
+
+            const info = document.createElement('div')
+            info.className = 'scheduleEditorSourceInfo'
+
+            const name = document.createElement('strong')
+            name.textContent = source.name
+
+            const link = document.createElement('span')
+            link.className = 'scheduleEditorHint'
+            link.textContent = source.url
+            link.title = source.url
+
+            info.append(name, link)
+
+            const edit = this.button('✎', 'aBtn sec')
+            edit.title = 'Изменить'
+            edit.setAttribute('aria-label', 'Изменить источник')
+            edit.addEventListener('click', () => this.editScheduleSource(index))
+
+            const remove = this.button('<img src="img/ui/file/trash.svg">', 'aBtn danger', true)
+            remove.title = 'Удалить'
+            remove.setAttribute('aria-label', 'Удалить источник')
+            remove.addEventListener('click', () => this.deleteScheduleSource(index))
+
+            row.append(info, edit, remove)
+            rows.appendChild(row)
+        })
+        wrap.appendChild(rows)
+
+        const add = this.button('Добавить источник')
+        add.addEventListener('click', () => this.addScheduleSource())
+        wrap.appendChild(add)
+
+        return wrap
+    }
+
     renderSourcesSection() {
         const card = document.createElement('section')
         card.className = 'scheduleEditorCard sources'
@@ -410,6 +577,15 @@ class ScheduleEditor {
             }
         })
         
+        const importInternetButton = this.button('Импорт JSON (Интернет)')
+        
+        input.addEventListener('change', () => {
+            if (input.files[0]) {
+                this.importSchedule(input.files[0])
+                input.value = ''
+            }
+        })
+        
         importButton.addEventListener('click', () => {
             if (this.isAndroid() && typeof window.AndroidBridge?.pickFile === 'function') {
                 this.importSchedule()
@@ -418,7 +594,28 @@ class ScheduleEditor {
             }
         })
         
-        card.append(exportButton, importButton, backupButton, input)
+        importInternetButton.addEventListener('click', async () => {
+            const modalwind = await window.modalMgr.createModalInput('inputInternetSourceLink', 'Загрузить расписание', 'text', 'Введите ссылку на источник расписания')
+            
+            fetchGet(modalwind.value, (data) => {
+                console.log(data)
+                const file = new File([data], 'schedule.json', { type: 'text/json' });
+                const dt = new DataTransfer();
+                dt.items.add(file);
+
+                input.files = dt.files;
+                
+                if (input.files[0]) {
+                    this.importSchedule(input.files[0])
+                    input.value = ''
+                }
+            })
+        })
+        
+        card.append(
+            this.renderScheduleSourcesList(),
+            exportButton, importButton, importInternetButton, backupButton, input
+        )
         return card
     }
 

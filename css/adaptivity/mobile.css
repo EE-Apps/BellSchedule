@@ -7,4 +7,28 @@
         width: var(--width-wp);
         flex-direction: column;
     }
+
+    #scheduleEditorContent .scheduleEditorCard[data-section="bells"] .scheduleEditorRows {
+        .scheduleEditorRow {
+            display: grid;
+            grid-template-columns: max-content auto max-content;
+            grid-template-rows: 1fr 1fr;
+            grid-template-areas:
+                "n a d"
+                "n b d";
+            
+            span {
+                grid-area: n;
+            }
+            p {
+                display: none;
+            }
+            button {
+                grid-area: d;
+            }
+            input {
+                margin: 0;
+            }
+        }
+    }
 }

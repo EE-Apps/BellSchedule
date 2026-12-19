@@ -66,8 +66,13 @@ body.nav-floating .page .pageContent {
     width: 100%;
     height: max(275px, 40dvh);
     min-height: max(275px, 40dvh);
+    min-height: 0;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    max-height: max(275px, 40dvh);
+
+    transition: max-height 0.3s ease, padding 0.3s ease;
 
     h1 {
         font-size: 2rem;
@@ -86,6 +91,11 @@ body.nav-floating .page .pageContent {
 
     img {
         width: calc(var(--ds) * 3);
+    }
+
+    &.collapsed {
+        max-height: 0;
+        padding-bottom: 4rem;
     }
 }
 
@@ -231,7 +241,7 @@ body.nav-floating .page .pageContent {
         }
 
         .page-header-title-container h3 {
-            max-width: min(22vw, 9rem);
+            max-width: min(50dvw, 20rem);
             color: var(--text-sec);
             font-size: 0.8rem;
             font-weight: 300;

@@ -159,8 +159,10 @@
     &.pri {
         background-color: var(--c-gray-800);
 
-        &:hover {
-            background-color: var(--c-gray-700);
+        @media (hover: hover) {
+            &:hover {
+                background-color: var(--c-gray-700);
+            }
         }
         &:active {
             background-color: var(--c-gray-600);
@@ -176,8 +178,10 @@
     &.sec {
         background-color: var(--c-gray-700);
 
-        &:hover {
-            background-color: var(--c-gray-600);
+        @media (hover: hover) {
+            &:hover {
+                background-color: var(--c-gray-600);
+            }
         }
         &:active {
             background-color: var(--c-gray-500);

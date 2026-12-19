@@ -3,7 +3,7 @@ const activeHeaderAnimations = new WeakMap();
 const pendingHeaderFrames = new WeakMap();
 const headerTransitionVersions = new WeakMap();
 
-function animatePageHeaderElement(element, startRect, endRect) {
+/*function animatePageHeaderElement(element, startRect, endRect) {
     if (
         window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
         typeof element.animate !== 'function' ||
@@ -24,6 +24,30 @@ function animatePageHeaderElement(element, startRect, endRect) {
         { transform: 'translate(0, 0) scale(1, 1)' }
     ], {
         duration: 300,
+        easing: 'cubic-bezier(0.2, 0, 0, 1)'
+    });
+
+    activeHeaderAnimations.set(element, animation);
+    animation.onfinish = () => {
+        if (activeHeaderAnimations.get(element) === animation) {
+            activeHeaderAnimations.delete(element);
+        }
+    };
+}*/
+
+function animatePageHeaderOpacity(element, compact) {
+if (
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        typeof element.animate !== 'function'
+    ) {
+        return;
+    }
+
+    const animation = element.animate([
+        { opacity: 0, transform: compact ? 'translateY(4px)' : 'translateY(-4px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+    ], {
+        duration: 220,
         easing: 'cubic-bezier(0.2, 0, 0, 1)'
     });
 
@@ -120,7 +144,7 @@ function observePageHeader(page) {
                 if (headerTransitionVersions.get(page) !== version) return;
                 if (buttons.classList.contains('page-header-compact') !== compact) return;
                 headings.forEach(heading => {
-                    animatePageHeaderElement(heading, startRects.get(heading), endRects.get(heading));
+                    //animatePageHeaderOpacity(heading, compact);
                 });
             });
         }));

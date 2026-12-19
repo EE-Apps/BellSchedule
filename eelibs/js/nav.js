@@ -318,6 +318,37 @@ class Nav {
             }
             
             window.cnavMgr.createHeadOfPage(page);
+
+
+
+            const screen = document.querySelector(`#${page.id}.page`)
+            const header = document.querySelector(`#${page.id}.page .page-header`)
+
+            const OPEN_AT_TOP = 2;  // открыть viewing area
+            const CLOSE_BELOW = 60; // закрыть
+
+            let isOpen = true;
+            let ticking = false;
+
+            function updateViewingArea() {
+                ticking = false;
+                const y = screen.scrollTop;
+
+                if (!isOpen && y <= OPEN_AT_TOP) {
+                    isOpen = true;
+                    header.classList.remove('collapsed');
+                } else if (isOpen && y > CLOSE_BELOW) {
+                    isOpen = false;
+                    header.classList.add('collapsed');
+                }
+            }
+
+            screen.addEventListener('scroll', () => {
+                if (!ticking) {
+                    ticking = true;
+                    requestAnimationFrame(updateViewingArea);
+                }
+            }, { passive: true });
         }
 
         // === КНОПКА "ЕЩЁ" В НИЖНЕЙ ПАНЕЛИ ===

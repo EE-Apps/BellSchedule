@@ -208,6 +208,28 @@ class settingCard {
                 })
 
                 break
+            case "list":
+                console.log(this.params)
+                const cfg = this.params.list
+
+                this.el.addEventListener('click', async (e) => {
+                    const id = cfg.id || this.id + 'modal' || 'settingCardListModal'
+                    const title = cfg.title || this.title || ''
+                    const defaultValue = this.value || this.params.default || ''
+                    const options = cfg.options || []
+
+                    const result = await window.modalMgr?.createModalInput(id, title, 'radio', '', {
+                        value: defaultValue,
+                        required: true,
+                        radioOptions: options
+                    })
+                    
+                    if (!result?.cancelled && result.value) {
+                        this.setValue(result.value)
+                    }
+                })
+
+                break
             default:
                 console.log('Unknown type')
         }
@@ -223,10 +245,8 @@ class settingCard {
 
     setValue(value) {
         this.value = value
-        if (this.input) {
-            this.input.value = value
-            if (this.valueShow) this.valueShow.textContent = value
-        }
+        if (this.input)     this.input.value            = value
+        if (this.valueShow) this.valueShow.textContent  = value
     }
 
     returnEl() {
@@ -287,6 +307,7 @@ if (document.location.href === 'http://127.0.0.1:5501/blank.html' ||
     group.appendChild((new settingCard('teste2', 'slider',   'Hello',    'world',    {min: 5, max: 10})).returnEl())
     group.appendChild((new settingCard('teste2', 'switch',   'World',    'hello',    {default: true})).returnEl())
     group.appendChild((new settingCard('teste2', 'switch',   'World',    false,      {default: true})).returnEl())
+    group.appendChild((new settingCard('teste2', 'list',     'ListModal',false,      {default: 'one', list: {title: "Chose thing", options: [{label: "One thing", value: "one"},{label: "Second random thing", value: "two"},{label: "Option three", value: "three"}]}})).returnEl())
 
     group2.appendChild((new settingCard('teste2', 'switch',   'Один',    false,      {default: true, reversed: true})).returnEl())
     group2.appendChild((new settingCard('teste2', 'switch',   'Два',     false,      {default: true, reversed: true})).returnEl())

@@ -25,6 +25,8 @@ class timeMgr {
             day: this.getWeekday(),
             date: this.currentTime.getDate(),
             month: this.currentTime.getMonth(),
+            year: this.currentTime.getFullYear(),
+            date: this.currentTime,
         }
     }
 
@@ -141,27 +143,121 @@ class timeMgr {
         return Math.round((this.stringToTime(nextBell[0]) - this.stringToTime(currentBell[1])) / (1000 * 60))
     }
 
-    updateWeather(when) {
-        const bells = window.scheduleCore.today.bells
-        this.els.weatherTitle.textContent = window.translator.translate('weather')
-        if (!bells.length) {
-            this.els.weatherTime.textContent = ''
+    getDateForDayOffset(dayOffset = 0, timeString = null) {
+        const base = new Date(this.currentTime || Date.now())
+        base.setDate(base.getDate() + dayOffset)
+
+        if (timeString) {
+            const [hours, minutes, seconds = 0] = timeString.split(':').map(Number)
+            base.setHours(hours, minutes, seconds, 0)
+        }
+
+        return base
+    }
+
+    resolveScheduleDayOffset() {
+        const scheduleCore = window.scheduleCore
+        const currentDay = this.current?.day
+        if (!scheduleCore || typeof currentDay !== 'number') return 0
+
+        // Если scheduleCore хранит день загруженного расписания — используем его
+        const activeDay = scheduleCore.today?.day ?? scheduleCore.activeDay
+        if (typeof activeDay === 'number' && activeDay !== currentDay) {
+            return (activeDay - currentDay + 7) % 7
+        }
+
+        // На случай, когда today уже пуст (выходной/конец недели), а nextSchoolDay задан
+        if (!scheduleCore.today?.bells?.length && typeof scheduleCore.getNextSchoolDay === 'function') {
+            const nextSchoolDay = scheduleCore.getNextSchoolDay(currentDay)
+            if (nextSchoolDay && typeof nextSchoolDay.day === 'number') {
+                const diff = (nextSchoolDay.day - currentDay + 7) % 7
+                return diff === 0 ? 7 : diff
+            }
+        }
+
+        return 0
+    }
+
+    updateWeather(when = 'after', dayOffset = null) {
+        const t = window.translator
+        const weatherMgr = window.weatherManager
+        const scheduleCore = window.scheduleCore
+        const nextSchoolDay = (!scheduleCore?.today?.bells?.length && typeof scheduleCore?.getNextSchoolDay === 'function')
+            ? scheduleCore.getNextSchoolDay(this.current?.day)
+            : null
+        const bells = scheduleCore?.today?.bells?.length
+            ? scheduleCore.today.bells
+            : (nextSchoolDay?.schedule?.bells || [])
+
+        if (this.els.weatherTitle && t) {
+            this.els.weatherTitle.textContent = t.translate('weather')
+        }
+
+        if (!weatherMgr) {
+            this.els.weatherCard?.classList.add('hidden')
             return
         }
-        this.els.weatherTime.textContent = window.translator.translate('in') + ' ' + bells[bells.length - 1][1] + ' - ' + (when == 'before' ? window.translator.translate('before_lessons') : window.translator.translate('after_lessons'))
+
+        const resolvedOffset = typeof dayOffset === 'number'
+            ? dayOffset
+            : this.resolveScheduleDayOffset()
+
+        const isBefore = when === 'before'
+        const targetTimeStr = bells.length
+            ? (isBefore ? bells[0][0] : bells[bells.length - 1][1])
+            : null
+
+        const forecastDate = this.getDateForDayOffset(resolvedOffset, targetTimeStr)
+
+        const forecast = weatherMgr.forecastAtTime?.(forecastDate)
+        if (!forecast) {
+            this.els.weatherCard?.classList.add('hidden')
+            return
+        }
+
+        this.els.weatherCard?.classList.remove('hidden')
+
+        if (this.els.weatherTemperature) {
+            const temp = forecast.temperature
+            this.els.weatherTemperature.textContent = typeof temp === 'number'
+                ? `${Math.round(temp)}°`
+                : (temp ?? '')
+        }
+
+        if (this.els.weatherIcon && typeof weatherMgr.weatherIcon === 'function') {
+            const iconName = weatherMgr.weatherIcon(forecast.code)
+            if (iconName) {
+                this.els.weatherIcon.src = `img/weather/${iconName}.webp`
+            }
+        }
+
+        if (this.els.weatherTime && t) {
+            if (!targetTimeStr) {
+                this.els.weatherTime.textContent = t.translate('now') || ''
+            } else {
+                const suffix = t.translate(isBefore ? 'before_lessons' : 'after_lessons')
+                const dayPrefix = resolvedOffset > 0 && typeof nextSchoolDay?.day === 'number'
+                    ? `${t.translate('day' + nextSchoolDay.day).toLowerCase()}, `
+                    : ''
+                this.els.weatherTime.textContent = `${dayPrefix}${t.translate('in')} ${targetTimeStr} - ${suffix}`
+            }
+        }
     }
 
     updateCurrentInfo() {
         // уроки на сегодня закончились (или сегодня их вообще нет, например выходной)
         if (!this.current.nextBell) {
             const nextSchoolDay = window.scheduleCore.getNextSchoolDay(this.current.day)
+            const dayOffset = nextSchoolDay
+                ? ((nextSchoolDay.day - this.current.day + 7) % 7 || 7)
+                : 0
             this.els.mainClock.textContent = nextSchoolDay
                 ? `${window.translator.translate('next')} ${window.translator.translate('day' + nextSchoolDay.day).toLowerCase()}`
                 : 'Занятий пока нет'
             this.els.mainBreak.textContent = ''
             this.els.weatherCard.classList.remove('hidden')
             this.els.breakCard.classList.add('hidden')
-            this.updateWeather()
+            this.updateWeather('before', dayOffset)
             window.scheduleNow.setMode('tomorrow', nextSchoolDay?.schedule, nextSchoolDay ? window.translator.translate('day' + nextSchoolDay.day) : 'Далее')
             return
         } else {
@@ -215,6 +311,13 @@ class timeMgr {
         window.aodPage?.update()
         window.scheduleNow.updateNextLessons()
         this.updateCurrentInfo()
+    }
+
+    formatLocalDate(date) {
+        const y = date.getFullYear()
+        const m = String(date.getMonth() + 1).padStart(2, '0')
+        const d = String(date.getDate()).padStart(2, '0')
+        return `${y}-${m}-${d}`
     }
 }
 
